@@ -34,6 +34,7 @@ export default function Tutor() {
 
   const currentUser = useSelector(getCurrentUser);
   const tutorInfoDataById = useSelector(getTutorInfoDataById);
+  const offerCourseSaveAlert = useSelector(getOfferCourseSaveAlert);
   const [tutorInfoData, setTutorInfoData] = useState(null);
 
   // Get tutor info when component mounts
@@ -395,9 +396,6 @@ export default function Tutor() {
   };
 
   function renderOfferingEditor() {
-    // Get the save alert from Redux state
-    const offerCourseSaveAlert = useSelector(getOfferCourseSaveAlert);
-    
     return (
       <Offcanvas
         style={{ width: "35%", zIndex: 9999 /** to overlay fab button */ }}

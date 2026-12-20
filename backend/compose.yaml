@@ -5,7 +5,7 @@ services:
       dockerfile: docker/Dockerfile.dev
     image: # Name of the image
     ports:
-      - "6002:6002"
+      - "3000:3000"
     volumes:
       - ./:/app
       - /app/node_modules/
@@ -16,7 +16,7 @@ services:
       dockerfile: docker/Dockerfile.prod
     image: # Name of the image
     ports:
-      - "6002:6002"
+      - "3000:3000"
     restart: always
 
   test:
@@ -35,7 +35,7 @@ services:
       target: staging
     image: # Name of the image
     ports:
-      - "6002:6002"
+      - "3000:3000"
 
   staging:
     build:
@@ -43,4 +43,4 @@ services:
       dockerfile: docker/Dockerfile.stage
     image: # Name of the image
     ports:
-      - "6002:6002"
+      - "3000:3000"

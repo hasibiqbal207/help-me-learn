@@ -10,6 +10,7 @@ import {
   setApprovedCourseList,
   saveCourseSuccess,
   saveCourseFailed,
+  fetchCourseListByStatus,
   getCourseListByStatusSuccess,
   getCourseListByStatusFailed,
   updateCourseStatusSuccess,
@@ -28,11 +29,8 @@ export function* saveCourse(action) {
   // const { course } = action.payload;
   console.log("Saving course:", action.payload);
 
-  let url = process.env.VITE_BACKEND_API_BASEURL;
-  url += `/course`;
-
   const apiOptions = {
-    url,
+    url: courseApi,
     method: "POST",
     params: action.payload,
     useJwtSecret: false,

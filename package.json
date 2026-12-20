@@ -1,5 +1,11 @@
 {
-  "dependencies": {
-    "@faker-js/faker": "^9.6.0"
+  "name": "help-me-learn",
+  "private": true,
+  "scripts": {
+    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "lint": "npm --prefix backend run lint && npm --prefix frontend run lint"
   }
 }
