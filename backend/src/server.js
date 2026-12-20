@@ -7,7 +7,6 @@ import path from "path";
 import cors from "cors";
 
 import { fileURLToPath } from 'url';
-import bodyParser from "body-parser"
 import swaggerDocs from "../config/swagger.js";
 import routes from "./routes/index.js";
 
@@ -30,8 +29,7 @@ const app = express();
 
 app.use(cors());
 
-const jsonParser = bodyParser.json();
-app.use(jsonParser);
+app.use(express.json());
 
 // Use Helmet middleware
 app.use(helmet());

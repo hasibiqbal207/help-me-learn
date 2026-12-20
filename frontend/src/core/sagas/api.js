@@ -2,7 +2,6 @@ import { call, race, delay, select, put } from "redux-saga/effects";
 
 import axios from "axios";
 import { logoutUser, setLoginAlert } from "../actionCreators/user";
-import isOnline from "is-online";
 import { getCurrentUser } from "../selectors/user";
 
 const DEFAULT_TIMEOUT = 1000000;
@@ -52,13 +51,6 @@ export function* executeApiCall(options) {
   console.log("API call - Request body:", body);
   initializeApiResponse(apiOptions);
 
-  // Check network connectivity
-  const isConnected = yield call(isOnline);
-  if (!isConnected) {
-    console.error("API call - Network error: Not connected to the internet");
-    return handleNetworkError(apiOptions);
-  }
-
   // Handle JWT authorization if required
   if (useJwtSecret && !(yield authorizeRequest(headers))) {
     console.error("API call - Authorization error: Failed to authorize request");
@@ -66,11 +58,10 @@ export function* executeApiCall(options) {
   }
 
   // Set up axios request configuration
-  const requestCancellation = axios.CancelToken.source();
+  const controller = new AbortController();
   const axiosOpts = configureAxiosRequest({
-    url, method, timeout, headers, params, data, body: apiOptions.body, cancelToken: requestCancellation.token,
+    url, method, timeout, headers, params, data, body: apiOptions.body, signal: controller.signal,
   });
-  console.log("API call - Full Axios config:", JSON.stringify(axiosOpts, null, 2));
 
   // Execute the API call
   try {
@@ -79,7 +70,7 @@ export function* executeApiCall(options) {
 
     if (timeout) {
       console.error("API call - Request timed out");
-      requestCancellation.cancel("Request timeout.");
+      controller.abort();
       return handleTimeoutError(apiOptions);
     }
     
@@ -156,7 +147,7 @@ function handleAuthError(apiOptions) {
   };
 }
 
-function configureAxiosRequest({ url, method, timeout, headers, params, data, body, cancelToken }) {
+function configureAxiosRequest({ url, method, timeout, headers, params, data, body, signal }) {
   // Handle FormData objects specially for multipart uploads
   if (data instanceof FormData) {
     return {
@@ -164,7 +155,7 @@ function configureAxiosRequest({ url, method, timeout, headers, params, data, bo
       method,
       timeout,
       headers,
-      cancelToken,
+      signal,
       data
     };
   }
@@ -175,7 +166,7 @@ function configureAxiosRequest({ url, method, timeout, headers, params, data, bo
       method,
       timeout,
       headers,
-      cancelToken,
+      signal,
       data: params // Use params directly as data when it's FormData
     };
   }
@@ -186,7 +177,7 @@ function configureAxiosRequest({ url, method, timeout, headers, params, data, bo
     method,
     timeout,
     headers,
-    cancelToken,
+    signal,
     ...(method === "GET" ? { params } : { data: body || params || data }),
   };
 }
